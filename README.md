@@ -11,6 +11,13 @@ These diverse images provide varied edge characteristics for robust edge detecti
 
 ## Quickstart
 
+```bash
+git clone https://github.com/Adamya10000/CUDA_Advanced_Libraries_Project.git
+cd CUDA_Advanced_Libraries_Project
+```
+
+
+
 Install dependencies:
 ```bash
 pip install -r requirements.txt
@@ -92,6 +99,18 @@ If CMake reports `No CUDA toolset found`, make sure Visual Studio Build Tools (C
 
 
 
+## Results
+
+The pipeline processed 39 USC-SIPI Miscellaneous images (14 at 256×256, 22 at 512×512 and 3 at 1024×1024) and wrote a CPU and a GPU edge map for each one, 78 images in `output/`. The timings for every image are in [results/execution_times.csv](results/execution_times.csv).
+
+* The GPU path took 157 ms in total, against 990 ms on the CPU.
+* The first image (4.1.01) shows a 192x speedup. That is CPU warm-up: SciPy loads on the first call. Leaving it out, the mean speedup is **3.6x**, and the total is 603 ms on the CPU against 155 ms on the GPU (3.9x).
+* The speedup grows with image size: mostly 1.1–1.5x at 256×256, 2.8–5.3x at 512×512 and 6.8–10.7x at 1024×1024. The GPU time includes allocation and host↔device copies, so these fixed costs dominate on small images.
+
+| Image | CPU (SciPy) | GPU (CUDA kernel) |
+|---|---|---|
+| 7.2.01 | ![](output/7.2.01_edges_cpu.png) | ![](output/7.2.01_edges_gpu.png) |
+
 ## Expected Outputs
 
 **Edge Images** (in `output/`):
@@ -131,8 +150,8 @@ The Sobel operator uses two 3×3 kernels:
 
 - **Parallelism**: Each thread processes one pixel
 - **Block Size**: 32×8 threads per block (optimized)
-- **Memory**: Uses CUDA shared memory for efficient caching
-- **Speedup**: 10-50x faster than CPU (depends on GPU)
+- **Memory**: Global-memory reads for the pipeline kernel; a shared-memory tiled variant is included in `src/sobel_kernel.cu`
+- **Speedup**: about 3.6x on average, and up to 10.7x on 1024×1024 images (see Results)
 - **Kernels**: Both basic and shared-memory optimized versions included
 
 ## Installation
